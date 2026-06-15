@@ -8,32 +8,23 @@ export default function BadgeUnlockPopup() {
   const pendingBadgePopups = useMuseumStore(s => s.pendingBadgePopups);
   const dismissPendingBadge = useMuseumStore(s => s.dismissPendingBadge);
   const [visible, setVisible] = useState(false);
-  const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
     if (pendingBadgePopups.length > 0) {
-      setCurrentIndex(0);
       setVisible(true);
     }
   }, [pendingBadgePopups.length]);
 
-  useEffect(() => {
-    if (visible && pendingBadgePopups.length === 0) {
-      setVisible(false);
-    }
-  }, [pendingBadgePopups, visible]);
-
   const handleDismiss = () => {
     dismissPendingBadge();
-    if (currentIndex < pendingBadgePopups.length - 1) {
-      setCurrentIndex(prev => prev + 1);
-    } else {
+    if (pendingBadgePopups.length <= 1) {
       setVisible(false);
     }
   };
 
-  const currentBadgeId = pendingBadgePopups[currentIndex];
+  const currentBadgeId = pendingBadgePopups[0];
   const badge = currentBadgeId ? getBadgeById(currentBadgeId) : undefined;
+  const remaining = Math.max(pendingBadgePopups.length - 1, 0);
 
   if (!badge || !visible) return null;
 
@@ -83,9 +74,9 @@ export default function BadgeUnlockPopup() {
             获得日期：{formatDate(Date.now())}
           </p>
 
-          {pendingBadgePopups.length > 1 && (
+          {remaining > 0 && (
             <p className="text-xs text-primary-500 mb-3">
-              还有 {pendingBadgePopups.length - currentIndex - 1} 个新徽章
+              还有 {remaining} 个新徽章
             </p>
           )}
 
@@ -93,9 +84,7 @@ export default function BadgeUnlockPopup() {
             onClick={handleDismiss}
             className="w-full py-3 bg-gradient-to-r from-primary-400 to-primary-600 text-white rounded-2xl font-medium hover:shadow-lg transition-all btn-bounce"
           >
-            {pendingBadgePopups.length > 1 && currentIndex < pendingBadgePopups.length - 1
-              ? '查看下一个'
-              : '太棒了！'}
+            {remaining > 0 ? '查看下一个' : '太棒了！'}
           </button>
         </motion.div>
       </motion.div>

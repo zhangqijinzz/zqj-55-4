@@ -85,6 +85,11 @@ export const useMuseumStore = create<MuseumStore>((set, get) => ({
       pendingBadgePopups: [],
       isInitialized: true,
     });
+
+    const newBadges = get().checkAndUnlockBadges();
+    if (newBadges.length > 0) {
+      set({ pendingBadgePopups: newBadges });
+    }
   },
 
   addExhibit: (exhibitData) => {
