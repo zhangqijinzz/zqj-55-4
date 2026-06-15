@@ -42,8 +42,33 @@ export interface VisitRecord {
   count: number;
 }
 
+export type BadgeCategory = 'collection' | 'streak' | 'challenge' | 'exhibition';
+
+export type BadgeTier = 'bronze' | 'silver' | 'gold' | 'diamond';
+
+export interface BadgeDefinition {
+  id: string;
+  category: BadgeCategory;
+  tier: BadgeTier;
+  name: string;
+  description: string;
+  condition: string;
+  threshold: number;
+  emoji: string;
+  color: string;
+  bgColor: string;
+  borderColor: string;
+}
+
+export interface UnlockedBadge {
+  badgeId: string;
+  unlockedAt: number;
+}
+
 export interface AppState {
   exhibits: Exhibit[];
   exhibitions: Exhibition[];
   challengeRecords: ChallengeRecord[];
+  unlockedBadges: UnlockedBadge[];
+  pendingBadgePopups: string[];
 }

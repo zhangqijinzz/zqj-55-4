@@ -1,8 +1,10 @@
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { Trophy, Star, Flame, Award, ChevronRight, Zap } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import { useMuseumStore } from '../store/useMuseumStore';
+import { getBadgeById } from '../utils/badges';
 
 const levels = [
   {
@@ -45,7 +47,7 @@ const levels = [
 
 export default function ChallengeHome() {
   const navigate = useNavigate();
-  const { exhibits, challengeRecords, getChallengeStats } = useMuseumStore();
+  const { exhibits, challengeRecords, getChallengeStats, unlockedBadges, getLatestUnlockedBadge } = useMuseumStore();
   
   const stats = getChallengeStats();
   const exhibitCount = exhibits.length;
@@ -98,6 +100,42 @@ export default function ChallengeHome() {
           </div>
         </div>
       </motion.div>
+
+      {/* 最新徽章 */}
+      {(() => {
+        const latest = getLatestUnlockedBadge();
+        if (!latest) return null;
+        const badgeDef = getBadgeById(latest.badgeId);
+        if (!badgeDef) return null;
+        return (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.05 }}
+            className="px-4 mt-4"
+          >
+            <Link to="/badges" className="block">
+              <div className={`${badgeDef.bgColor} ${badgeDef.borderColor} border rounded-2xl p-3.5 flex items-center gap-3`}>
+                <motion.div
+                  animate={{ scale: [1, 1.1, 1] }}
+                  transition={{ repeat: Infinity, duration: 2, repeatDelay: 2 }}
+                  className="text-3xl"
+                >
+                  {badgeDef.emoji}
+                </motion.div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <span className="text-[10px] px-1.5 py-0.5 bg-amber-200 text-amber-700 rounded-full font-bold">最新</span>
+                    <span className={`text-xs font-bold ${badgeDef.color}`}>{badgeDef.name}</span>
+                  </div>
+                  <p className="text-[11px] text-gray-500 truncate">{badgeDef.description}</p>
+                </div>
+                <ChevronRight size={16} className="text-gray-400 flex-shrink-0" />
+              </div>
+            </Link>
+          </motion.div>
+        );
+      })()}
 
       {/* 挑战说明 */}
       <motion.div

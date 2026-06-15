@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from 'framer-motion';
 import BottomNav from "@/components/BottomNav";
+import BadgeUnlockPopup from "@/components/BadgeUnlockPopup";
 import { useMuseumStore } from "@/store/useMuseumStore";
 
 import Home from "@/pages/Home";
@@ -14,6 +15,7 @@ import ExhibitionDetail from "@/pages/ExhibitionDetail";
 import RouteMap from "@/pages/RouteMap";
 import ChallengeHome from "@/pages/ChallengeHome";
 import ChallengePlay from "@/pages/ChallengePlay";
+import BadgeGrid from "@/pages/BadgeGrid";
 
 const mainRoutes = [
   '/',
@@ -21,6 +23,7 @@ const mainRoutes = [
   '/exhibitions',
   '/route',
   '/challenge',
+  '/badges',
 ];
 
 function AppContent() {
@@ -54,12 +57,14 @@ function AppContent() {
             <Route path="/route" element={<RouteMap />} />
             <Route path="/challenge" element={<ChallengeHome />} />
             <Route path="/challenge/play" element={<ChallengePlay />} />
+            <Route path="/badges" element={<BadgeGrid />} />
             <Route path="*" element={<Home />} />
           </Routes>
         </motion.div>
       </AnimatePresence>
       
       {showNav && <BottomNav />}
+      <BadgeUnlockPopup />
     </div>
   );
 }

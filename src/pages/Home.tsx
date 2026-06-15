@@ -10,9 +10,11 @@ import {
   Star,
   ChevronRight,
   Plus,
+  Award,
 } from 'lucide-react';
 import { useMuseumStore } from '../store/useMuseumStore';
 import { inspirationThemes } from '../utils/mockData';
+import { getBadgeById } from '../utils/badges';
 import ExhibitCard from '../components/ExhibitCard';
 import { useEffect, useState } from 'react';
 
@@ -56,7 +58,7 @@ const quickLinks = [
 ];
 
 export default function Home() {
-  const { exhibits, exhibitions, getVisitRecords, getTodayVisits, getChallengeStats } = useMuseumStore();
+  const { exhibits, exhibitions, getVisitRecords, getTodayVisits, getChallengeStats, unlockedBadges, getLatestUnlockedBadge } = useMuseumStore();
   const [dailyInspiration, setDailyInspiration] = useState('');
   const [greeting, setGreeting] = useState('');
   
@@ -83,7 +85,7 @@ export default function Home() {
     { label: '收藏展品', value: exhibits.length, icon: Bookmark, color: 'text-mint-500', bg: 'bg-mint-100' },
     { label: '主题策展', value: exhibitions.length, icon: LayoutGrid, color: 'text-coral-500', bg: 'bg-coral-100' },
     { label: '参观天数', value: visitRecords.length, icon: Calendar, color: 'text-sky-500', bg: 'bg-sky-100' },
-    { label: '挑战次数', value: challengeStats.total, icon: Star, color: 'text-lavender-500', bg: 'bg-lavender-100' },
+    { label: '徽章', value: unlockedBadges.length, icon: Award, color: 'text-amber-500', bg: 'bg-amber-100' },
   ];
 
   return (
@@ -114,24 +116,72 @@ export default function Home() {
       >
         <div className="bg-white rounded-3xl shadow-card p-5 paper-texture">
           <div className="grid grid-cols-4 gap-2">
-            {statItems.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.2 + index * 0.1 }}
-                className="text-center"
-              >
-                <div className={`w-12 h-12 ${stat.bg} rounded-2xl flex items-center justify-center mx-auto mb-2`}>
-                  <stat.icon size={22} className={stat.color} />
-                </div>
-                <p className="text-2xl font-bold text-gray-800">{stat.value}</p>
-                <p className="text-xs text-gray-500 mt-0.5">{stat.label}</p>
-              </motion.div>
-            ))}
+            {statItems.map((stat, index) => {
+              const isBadge = stat.label === '徽章';
+              const content = (
+                <>
+                  <div className={`w-12 h-12 ${stat.bg} rounded-2xl flex items-center justify-center mx-auto mb-2`}>
+                    <stat.icon size={22} className={stat.color} />
+                  </div>
+                  <p className="text-2xl font-bold text-gray-800">{stat.value}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">{stat.label}</p>
+                </>
+              );
+              return (
+                <motion.div
+                  key={stat.label}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.2 + index * 0.1 }}
+                  className="text-center"
+                >
+                  {isBadge ? (
+                    <Link to="/badges" className="block">{content}</Link>
+                  ) : (
+                    content
+                  )}
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </motion.div>
+
+      {/* 最新徽章 */}
+      {(() => {
+        const latest = getLatestUnlockedBadge();
+        if (!latest) return null;
+        const badgeDef = getBadgeById(latest.badgeId);
+        if (!badgeDef) return null;
+        return (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 }}
+            className="px-4 mt-4"
+          >
+            <Link to="/badges" className="block">
+              <div className={`${badgeDef.bgColor} ${badgeDef.borderColor} border rounded-3xl p-4 flex items-center gap-4`}>
+                <motion.div
+                  animate={{ scale: [1, 1.1, 1] }}
+                  transition={{ repeat: Infinity, duration: 2, repeatDelay: 2 }}
+                  className="text-4xl"
+                >
+                  {badgeDef.emoji}
+                </motion.div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-xs px-2 py-0.5 bg-amber-200 text-amber-700 rounded-full font-bold">最新徽章</span>
+                    <span className={`text-xs font-bold ${badgeDef.color}`}>{badgeDef.name}</span>
+                  </div>
+                  <p className="text-xs text-gray-500 truncate">{badgeDef.description}</p>
+                </div>
+                <ChevronRight size={18} className="text-gray-400 flex-shrink-0" />
+              </div>
+            </Link>
+          </motion.div>
+        );
+      })()}
 
       {/* 快捷入口 */}
       <motion.div
